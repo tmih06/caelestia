@@ -147,9 +147,14 @@ Singleton {
             }
 
             const minutes = Number(data.refreshMinutes);
-            root.refreshMinutes = Number.isFinite(minutes) && minutes >= 1 ? Math.floor(minutes) : 15;
+            const nextMinutes = Number.isFinite(minutes) && minutes >= 1 ? Math.floor(minutes) : 15;
+            const sameUrls = urls.length === root.remoteUrls.length && urls.every((url, index) => url === root.remoteUrls[index]);
+            const sameMinutes = nextMinutes === root.refreshMinutes;
+
             root.remoteUrls = urls;
-            root.refreshRemote();
+            root.refreshMinutes = nextMinutes;
+            if (!sameUrls || !sameMinutes)
+                root.refreshRemote();
         } catch (error) {
             root.remoteError = `Config: ${error}`;
             console.warn(lc, `Unable to parse ${root.configPath}: ${error}`);
@@ -168,8 +173,6 @@ Singleton {
             urls: clean,
             refreshMinutes: root.refreshMinutes
         }, null, 2)}\n`);
-        root.remoteUrls = clean;
-        root.refreshRemote();
         return clean.length > 0 ? `Saved ${clean.length} calendar URL(s)` : "Remote calendars cleared";
     }
 
@@ -177,6 +180,7 @@ Singleton {
         for (const url in root.remoteFetchers) {
             const proc = root.remoteFetchers[url];
             if (proc) {
+                proc.canceled = true;
                 proc.running = false;
                 Qt.callLater(() => proc.destroy());
             }
@@ -212,7 +216,7 @@ Singleton {
             return;
 
         if (text.length > root.maxFileChars) {
-            root.remoteError = `Calendar ${url} exceeds ${root.maxFileChars} characters`;
+            root.remoteError = "Remote calendar exceeds the size limit";
             console.warn(lc, root.remoteError);
             return;
         }
@@ -221,7 +225,7 @@ Singleton {
             root.remoteParsed[url] = Ical.parse(text);
             root.remoteError = "";
         } catch (error) {
-            root.remoteError = `Unable to parse ${url}: ${error}`;
+            root.remoteError = `Unable to parse remote calendar: ${error}`;
             console.warn(lc, root.remoteError);
         }
 
@@ -234,7 +238,7 @@ Singleton {
 
         const detail = String(errorText || "").trim();
         root.remoteError = detail.length > 0 ? detail : `Calendar request failed (${code})`;
-        console.warn(lc, `Unable to fetch ${url}: ${root.remoteError}`);
+        console.warn(lc, `Unable to fetch remote calendar: ${root.remoteError}`);
     }
 
     Component.onCompleted: mkdir.running = true
@@ -332,6 +336,7 @@ Singleton {
             id: fetch
 
             property string sourceUrl
+            property bool canceled: false
 
             command: ["curl", "-fsSL", "--max-time", "30", "-A", "caelestia-shell", sourceUrl]
             stdout: StdioCollector {
@@ -340,7 +345,10 @@ Singleton {
             stderr: StdioCollector {
                 id: errors
             }
-            onExited: code => root.finishRemote(fetch.sourceUrl, code, errors.text)
+            onExited: code => {
+                if (!fetch.canceled)
+                    root.finishRemote(fetch.sourceUrl, code, errors.text);
+            }
         }
     }
 
