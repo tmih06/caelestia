@@ -63,11 +63,6 @@ Item {
         return new Date(value.getFullYear(), value.getMonth(), value.getDate() + 1);
     }
 
-    function blockHeight(event: var): real {
-        const duration = Math.max(0, root.endMinutes(event) - root.startMinutes(event));
-        return Math.max(root.minBlockHeight, duration / 60 * root.hourHeight - 2);
-    }
-
     function blockTime(event: var): string {
         if (event.end.getTime() <= event.start.getTime())
             return root.formatTime(event.start);
@@ -103,10 +98,10 @@ Item {
             return;
 
         let hour = 8;
-        if (root.isToday) {
+        if (root.timedEvents.length > 0) {
+            hour = Math.max(0, Math.floor(root.startMinutes(root.timedEvents[0]) / 60) - 1);
+        } else if (root.isToday) {
             hour = Math.max(0, root.now.getHours() - 1);
-        } else if (root.timedEvents.length > 0) {
-            hour = Math.max(0, root.timedEvents[0].start.getHours() - 1);
         }
 
         timeline.contentY = Math.max(0, Math.min(hour * root.hourHeight, timeline.contentHeight - timeline.height));
@@ -279,9 +274,9 @@ Item {
                         readonly property bool past: root.isToday && modelData.end.getTime() <= root.now.getTime()
 
                         x: root.timeWidth + Tokens.spacing.small
-                        y: root.startMin / 60 * root.hourHeight
+                        y: eventBlock.startMin / 60 * root.hourHeight
                         width: timeline.width - x - Tokens.spacing.extraSmall
-                        height: root.blockHeight(modelData)
+                        height: Math.max(root.minBlockHeight, (eventBlock.endMin - eventBlock.startMin) / 60 * root.hourHeight - 2)
                         radius: Tokens.rounding.small
                         color: Colours.layer(Colours.palette.m3surfaceContainerHighest, 1)
                         clip: true
