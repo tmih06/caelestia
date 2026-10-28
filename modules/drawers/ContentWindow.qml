@@ -107,6 +107,7 @@ StyledWindow {
         bar: bar
         panels: panels
         dashboard: interactions.dashboard
+        dayCard: interactions.dayCard
         win: root
     }
 

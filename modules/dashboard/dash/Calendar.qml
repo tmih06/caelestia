@@ -25,6 +25,20 @@ CustomMouseArea {
     property real animTranslate
     property real animOpacity: 1
 
+    function isSameDate(a: date, b: date): bool {
+        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function openDay(value: date, item: Item): void {
+        if (!item)
+            return;
+
+        const point = item.mapToItem(null, 0, 0);
+        root.screenState.dashboardDaySource = Qt.rect(point.x, point.y, item.width, item.height);
+        root.screenState.dashboardDayDate = value;
+        root.screenState.dashboardDayOpen = true;
+    }
+
     function onWheel(event: WheelEvent): void {
         if (event.angleDelta.y > 0)
             screenState.dashboardDate = new Date(nonAnimCurrYear, nonAnimCurrMonth - 1, 1);
@@ -183,6 +197,59 @@ CustomMouseArea {
                 x: root.animTranslate
             }
 
+            MaterialShape {
+                id: selectedIndicator
+
+                readonly property Item selected: grid.contentItem.children.find(c => c.model && root.isSameDate(c.model.date, root.screenState.dashboardDayDate)) ?? null
+
+                property bool shiftReady: false
+
+                x: selected ? selected.x + (selected.width - implicitWidth) / 2 : 0
+                y: selected ? selected.y + (selected.height - implicitHeight) / 2 : 0
+                implicitSize: selected ? Math.min(selected.width, selected.height) : 0
+                shape: MaterialShape.Circle
+                color: Colours.palette.m3primaryContainer
+                opacity: root.screenState.dashboardDayOpen && selected ? 1 : 0
+
+                onSelectedChanged: {
+                    if (!selected)
+                        shiftReady = false;
+                }
+
+                Behavior on x {
+                    enabled: selectedIndicator.shiftReady
+
+                    Anim {
+                        type: Anim.Standard
+                        duration: Tokens.anim.durations.small + 60
+                    }
+                }
+
+                Behavior on y {
+                    enabled: selectedIndicator.shiftReady
+
+                    Anim {
+                        type: Anim.Standard
+                        duration: Tokens.anim.durations.small + 60
+                    }
+                }
+
+                Behavior on implicitSize {
+                    enabled: selectedIndicator.shiftReady
+
+                    Anim {
+                        type: Anim.Standard
+                        duration: Tokens.anim.durations.small + 60
+                    }
+                }
+
+                Behavior on opacity {
+                    Anim {
+                        type: Anim.FastEffects
+                    }
+                }
+            }
+
             MonthGrid {
                 id: grid
 
@@ -205,6 +272,13 @@ CustomMouseArea {
                     height: Math.max(0, (grid.availableHeight - grid.spacing * 5) / 6)
                     implicitWidth: implicitHeight
                     implicitHeight: Math.ceil(dayMetrics.height) + Tokens.padding.small
+
+                    CustomMouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.openDay(dayItem.model.date, dayItem)
+                    }
 
                     StyledText {
                         id: text
@@ -265,7 +339,34 @@ CustomMouseArea {
                     sourceColor: Colours.palette.m3onSurface
                     colorizationColor: Colours.palette.m3onPrimary
                 }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton
+                    cursorShape: Qt.PointingHandCursor
+                    enabled: todayIndicator.todayItem !== null
+                    onClicked: {
+                        if (todayIndicator.todayItem)
+                            root.openDay(todayIndicator.todayItem.model.date, todayIndicator.todayItem);
+                    }
+                }
             }
         }
+    }
+    Connections {
+        function onDashboardDayOpenChanged(): void {
+            if (!root.screenState.dashboardDayOpen) {
+                selectedIndicator.shiftReady = false;
+                return;
+            }
+
+            selectedIndicator.shiftReady = false;
+            Qt.callLater(() => {
+                if (root.screenState.dashboardDayOpen)
+                    selectedIndicator.shiftReady = true;
+            });
+        }
+
+        target: root.screenState
     }
 }

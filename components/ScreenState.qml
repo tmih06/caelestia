@@ -16,6 +16,9 @@ PersistentProperties {
     // Dashboard state
     property int dashboardTab
     property date dashboardDate: new Date()
+    property date dashboardDayDate: new Date()
+    property rect dashboardDaySource: Qt.rect(0, 0, 0, 0)
+    property bool dashboardDayOpen
     property bool chatTabPinned
 
     // Chat is always the last dashboard tab; derive its index from the tabs

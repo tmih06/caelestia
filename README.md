@@ -77,6 +77,7 @@ For home-manager, you can also use Caelestia's Home Manager module (explained in
 Dependencies:
 
 - [`caelestia-cli`](https://github.com/caelestia-dots/cli)
+- `curl`
 - [`quickshell-git`](https://git.outfoxxed.me/quickshell/quickshell) - this has to be the git version, not the latest tagged version
 - `glibc`
 - `gcc-libs`
@@ -214,6 +215,36 @@ a layout target rather than a second hidden, rotating image.
 Calendar dates and weekday headers share seven equal-width columns and matching
 spacing. Its six-row height comes from font metrics rather than assigned cell
 heights, keeping alignment and the Dashboard's natural size stable across visits.
+
+Clicking a date highlights it and expands a tall day card to its right. The first
+open animates out of the date; selecting another date slides the open card, and
+closing the Dashboard resets it. The card opens over the Dashboard and closes
+with it. It lists all-day entries and time-ordered events. Events are read from
+`.ics` files under `$XDG_DATA_HOME/caelestia/calendar`; set
+`CAELESTIA_CALENDAR_DIR` to use another directory. Files are watched and reloaded
+on change. The reader supports `VEVENT` starts, ends, durations, all-day entries,
+and `DAILY`/`WEEKLY`/`MONTHLY`/`YEARLY` rules with `INTERVAL`, `COUNT`, `UNTIL`,
+`BYDAY`, `BYMONTHDAY`, `BYMONTH`, and `EXDATE`. `TZID` values other than UTC are
+read as local wall time; `RECURRENCE-ID` overrides, `RDATE`, and `EXRULE` are
+ignored, and files larger than 4 MiB are skipped.
+
+#### Google Calendar
+
+Use the calendar's secret iCal address from Google Calendar
+(**Settings and sharing → Integrate calendar → Secret address in iCal format**)
+and connect it:
+
+```sh
+caelestia shell calendar setUrl 'https://calendar.google.com/calendar/ical/.../basic.ics'
+```
+
+`addUrl` appends another calendar, `clear` removes all, `refresh` refetches now,
+and `status` reports the configured URLs and last error. The URL is stored in
+`$XDG_CONFIG_HOME/caelestia/calendar.json` with mode `600`; remote calendars
+refresh every 15 minutes by default (`refreshMinutes` in that file). This is a
+read-only iCal subscription, not OAuth: do not share the secret address. Remote
+calendars use the same ICS subset as local files, including their `TZID`
+limitation.
 
 ### Resource lifecycle
 

@@ -26,6 +26,18 @@ CustomMouseArea {
     property bool sidebarShortcutActive
 
     readonly property alias dashboard: dashboard
+    readonly property alias dayCard: dayCard
+
+    function inDayArea(x: real, y: real): bool {
+        if (!dayCard.shown)
+            return false;
+
+        const left = Math.min(dayCard.x, dashboard.x);
+        const right = Math.max(dayCard.x + dayCard.width, dashboard.x + dashboard.width);
+        const top = Math.min(dayCard.y, dashboard.y);
+        const bottom = Math.max(dayCard.y + dayCard.height, dashboard.y + dashboard.height);
+        return x >= left && x <= right && y >= top && y <= bottom;
+    }
 
     function withinPanelHeight(panel: Item, x: real, y: real): bool {
         const panelY = root.borderThickness + panel.y;
@@ -214,7 +226,7 @@ CustomMouseArea {
         }
 
         // Show dashboard on hover
-        const showDashboard = Config.dashboard.showOnHover && inTopPanel(dashboard, x, y);
+        const showDashboard = Config.dashboard.showOnHover && (inTopPanel(dashboard, x, y) || root.inDayArea(x, y));
 
         // Always update visibility based on hover if not in shortcut mode
         if (!dashboardShortcutActive) {
@@ -272,6 +284,16 @@ CustomMouseArea {
         }
     }
 
+    Dashboard.DayCard {
+        id: dayCard
+
+        anchorPanel: dashboard
+        day: root.screenState.dashboardDayDate
+        sourceRect: root.screenState.dashboardDaySource
+        expanded: root.screenState.dashboard && root.screenState.dashboardDayOpen
+        onCloseRequested: root.screenState.dashboardDayOpen = false
+    }
+
     // Monitor individual visibility changes
     Connections {
         function onLauncherChanged() {
@@ -304,8 +326,9 @@ CustomMouseArea {
                     root.dashboardShortcutActive = true;
                 }
             } else {
-                // Dashboard hidden, clear shortcut flag
+                // Dashboard hidden, clear shortcut flag and any open day card
                 root.dashboardShortcutActive = false;
+                root.screenState.dashboardDayOpen = false;
             }
         }
 

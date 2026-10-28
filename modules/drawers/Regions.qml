@@ -11,10 +11,22 @@ Region {
     required property Bar.BarWrapper bar
     required property Panels panels
     required property Item dashboard
+    required property Item dayCard
     required property var win
 
     readonly property real borderThickness: win.contentItem.Config.border.thickness
     readonly property real clampedThickness: win.contentItem.Config.border.clampedThickness
+
+    Component.onCompleted: {
+        root.dashboard.heightChanged.connect(() => root.changed());
+        root.dashboard.widthChanged.connect(() => root.changed());
+        root.dashboard.xChanged.connect(() => root.changed());
+        root.dashboard.yChanged.connect(() => root.changed());
+        root.dayCard.cardItem.heightChanged.connect(() => root.changed());
+        root.dayCard.cardItem.widthChanged.connect(() => root.changed());
+        root.dayCard.cardItem.xChanged.connect(() => root.changed());
+        root.dayCard.cardItem.yChanged.connect(() => root.changed());
+    }
 
     x: bar.clampedWidth + win.dragMaskPadding
     y: clampedThickness + win.dragMaskPadding
@@ -22,12 +34,14 @@ Region {
     height: win.height - clampedThickness * 2 - win.dragMaskPadding * 2
     intersection: Intersection.Xor
 
-    R {
-        panel: root.dashboard
-        x: panel?.x ?? 0
-        y: panel?.y ?? 0
-        width: panel?.width ?? 0
-        height: panel?.visible ? panel.height : 0
+    Region {
+        item: root.dashboard
+        intersection: Intersection.Subtract
+    }
+
+    Region {
+        item: root.dayCard.visible ? root.dayCard.cardItem : null
+        intersection: Intersection.Subtract
     }
 
     R {
