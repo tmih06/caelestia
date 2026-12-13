@@ -12,7 +12,7 @@ Scope {
     id: root
 
     property bool launcherInterrupted
-    readonly property bool hasFullscreen: Hypr.focusedWorkspace?.toplevels.values.some(t => t.lastIpcObject.fullscreen > 1) ?? false
+    readonly property bool hasFullscreen: Hypr.hasFullscreenWindow(Hypr.focusedMonitor)
 
     function openChat(): void {
         if (root.hasFullscreen)
@@ -146,6 +146,8 @@ Scope {
             if (root.hasFullscreen || !Config.sidebar.enabled)
                 return;
             const screenState = ShellState.forActive();
+            if (!screenState || !Config.forScreen(screenState.modelData.name).sidebar.enabled)
+                return;
             screenState.sidebar = !screenState.sidebar;
         }
     }

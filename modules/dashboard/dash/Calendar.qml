@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import M3Shapes
 import Caelestia.Config
+import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.components.effects
@@ -261,7 +262,7 @@ CustomMouseArea {
                 implicitHeight: 6 * (Math.ceil(dayMetrics.height) + Tokens.padding.small) + 5 * spacing
 
                 spacing: 3
-                locale: Qt.locale()
+                locale: Tr.locale
 
                 delegate: Item {
                     id: dayItem

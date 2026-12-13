@@ -7,7 +7,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.services
-import "media"
+import qs.modules.dashboard.media
 
 Item {
     id: root

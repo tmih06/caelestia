@@ -54,6 +54,7 @@ Item {
             fgColour: Colours.palette.m3secondary
         }
     }
+
     component Resource: CircularProgress {
         id: res
 

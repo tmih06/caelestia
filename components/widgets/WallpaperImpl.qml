@@ -20,8 +20,8 @@ Item {
     }
 
     property string source: Wallpapers.current
+    property bool playing: true
     property ShaderEffectSource currentCapture: capture1
-    property ShaderEffectSource transitionFrom
     property real transitionProgress: 1
 
     onSourceChanged: {
@@ -29,7 +29,7 @@ Item {
 
         if (transitionProgress < 1) {
             currentCapture = currentCapture === capture1 ? capture2 : capture1;
-            currentCapture.sourceItem = transition.item;
+            currentCapture.sourceItem = transition;
         } else {
             currentCapture.sourceItem = live;
         }
@@ -47,11 +47,6 @@ Item {
         duration: root.shader.duration * Tokens.anim.durations.scale
         easing: root.shader.easing
         to: 1
-        onFinished: {
-            root.transitionFrom = null;
-            capture1.sourceItem = null;
-            capture2.sourceItem = null;
-        }
     }
 
     ShaderEffectSource {
@@ -63,7 +58,7 @@ Item {
 
         onScheduledUpdateCompleted: {
             visible = false;
-            root.transitionFrom = this;
+            transition.from = this;
             root.transitionProgress = 0;
             live.source = root.source;
             if (live.ready)
@@ -80,7 +75,7 @@ Item {
 
         onScheduledUpdateCompleted: {
             visible = false;
-            root.transitionFrom = this;
+            transition.from = this;
             root.transitionProgress = 0;
             live.source = root.source;
             if (live.ready)
@@ -92,9 +87,10 @@ Item {
         id: live
 
         anchors.fill: parent
-        playing: PersistentState.wallpaperPlaying
+        playing: PersistentState.wallpaperPlaying && root.playing
+        unloadDelay: 10000
         animate: false
-        layer.enabled: root.transitionProgress < 1
+        layer.enabled: true
 
         onReadyChanged: {
             if (ready && source === root.source)
@@ -102,17 +98,16 @@ Item {
         }
     }
 
-    Loader {
+    ShaderEffect {
         id: transition
 
-        anchors.fill: parent
-        active: root.transitionProgress < 1
-        sourceComponent: ShaderEffect {
-            property Item from: root.transitionFrom
-            property Item to: live
-            property real progress: root.transitionProgress
+        property Item from
+        property Item to: live
+        property real progress: root.transitionProgress
 
-            fragmentShader: root.shader.url
-        }
+        anchors.fill: parent
+        visible: root.transitionProgress < 1
+        vertexShader: Shaders.passthrough
+        fragmentShader: root.shader.url
     }
 }

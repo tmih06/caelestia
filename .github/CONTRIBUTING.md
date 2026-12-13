@@ -216,7 +216,6 @@ Follow the commands and formatting policy in
 substitute the files changed by your task.
 
 ```sh
-python3 scripts/qml-lint-conventions.py --file modules/dashboard/Content.qml
 python3 scripts/trs-check.py --file modules/dashboard/Content.qml
 /usr/lib/qt6/bin/qmlformat modules/dashboard/Content.qml | diff -u modules/dashboard/Content.qml -
 /usr/lib/qt6/bin/qmllint -I build/qml modules/dashboard/Content.qml
@@ -229,8 +228,8 @@ Quickshell, so standalone Qt lint can report unresolved imports/types; distingui
 those limits from syntax errors and actual runtime warnings. A zero exit status
 alone is not a clean static analysis result.
 
-The convention checker enforces QML member/import ordering. Keep handlers and
-functions in the expected sections; formatters alone do not establish correctness.
+`.qmlconventions.ini` records the QML import ordering. Keep handlers and
+functions in the expected member sections; formatters alone do not establish correctness.
 For user-facing strings, use `Caelestia.I18n`'s `Tr` helpers, extractable literals,
 and chained `.arg()` substitutions; check changed strings with `trs-check.py`.
 Limit formatting to the affected code.

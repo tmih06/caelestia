@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 
-import "dash"
 import QtQuick
 import Caelestia.Config
 import qs.components
 import qs.services
+import qs.modules.dashboard.dash
 
 Item {
     id: root
