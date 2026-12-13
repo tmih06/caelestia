@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Caelestia.I18n
 import qs.components
 import qs.services
 import qs.modules.clipboard
@@ -79,7 +80,7 @@ Singleton {
                 onTriggered: grab.active = true
             }
             Connections {
-                function onActiveWsIdChanged(): void {
+                function onActiveWsNumberChanged(): void {
                     root.close();
                 }
 
