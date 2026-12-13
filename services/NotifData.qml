@@ -14,6 +14,8 @@ QtObject {
 
     property bool popup
     property bool closed
+    property bool destroying
+    property bool serverClosed
     property var locks: new Set()
 
     property date time: new Date()
@@ -125,6 +127,7 @@ QtObject {
 
     readonly property Connections conn: Connections {
         function onClosed(): void {
+            notif.serverClosed = true;
             notif.close();
         }
 
@@ -142,6 +145,7 @@ QtObject {
 
         function onAppNameChanged(): void {
             notif.appName = notif.notification.appName;
+            Notifs.refreshDerived();
         }
 
         function onImageChanged(): void {
@@ -209,12 +213,11 @@ QtObject {
     }
 
     function close(): void {
+        if (destroying)
+            return;
+
         closed = true;
-        if (locks.size === 0 && Notifs.list.includes(this)) {
-            Notifs.list = Notifs.list.filter(n => n !== this);
-            notification?.dismiss();
-            destroy();
-        }
+        Notifs.scheduleRemoval(this);
     }
 
     Component.onCompleted: {

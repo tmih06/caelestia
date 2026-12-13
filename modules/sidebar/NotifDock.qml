@@ -18,7 +18,7 @@ Item {
 
     required property Props props
     required property ScreenState screenState
-    readonly property int notifCount: Notifs.list.reduce((acc, n) => n.closed ? acc : acc + 1, 0)
+    readonly property int notifCount: Notifs.notClosed.length
 
     anchors.fill: parent
     anchors.margins: Tokens.padding.medium
@@ -153,21 +153,21 @@ Item {
         triggeredOnStart: true
         interval: Math.max(15, Math.min(80, 69.8 - 12.3 * Math.log(Notifs.notClosed.length)))
         onTriggered: {
-            const first = Notifs.notClosed[0];
-            if (!first) {
+            const notifs = Notifs.notClosed;
+            if (notifs.length === 0) {
                 stop();
                 return;
             }
 
-            const appName = first.appName;
+            const appName = notifs[0].appName;
             let cleared = 0;
-            for (const n of Notifs.notClosed.filter(n => n.appName === appName)) {
+            for (const n of notifs) {
+                if (n.appName !== appName)
+                    continue;
+
                 n.close();
-                cleared++;
-                if (cleared > 30) {
-                    interval = 5;
+                if (++cleared >= 30)
                     return;
-                }
             }
         }
     }

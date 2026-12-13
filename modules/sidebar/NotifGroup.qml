@@ -19,7 +19,7 @@ StyledRect {
     required property ScreenState screenState
 
     readonly property list<var> notifs: Notifs.list.filter(n => n.appName === modelData)
-    readonly property list<var> activeNotifs: notifs.filter(n => !n.closed)
+    readonly property list<var> activeNotifs: Notifs.openByApp.get(modelData) ?? []
     readonly property int notifCount: activeNotifs.length
     readonly property string image: activeNotifs.find(n => n.image.length > 0)?.image ?? ""
     readonly property string appIcon: activeNotifs.find(n => n.appIcon.length > 0)?.appIcon ?? ""

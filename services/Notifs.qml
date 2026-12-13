@@ -17,10 +17,87 @@ Singleton {
     id: root
 
     property list<NotifData> list: []
-    readonly property list<NotifData> notClosed: list.filter(n => !n.closed)
+    // Derived views are updated by refreshDerived() instead of bindings, so
+    // closing many notifications does not rescan the list once per close.
+    property list<NotifData> notClosed: []
+    property var openByApp: new Map()
+    property var openSet: new Set()
     readonly property list<NotifData> popups: list.filter(n => n.popup)
 
     property bool loaded
+    property var pendingRemovals: new Set()
+    property bool removalScheduled
+
+    function refreshDerived(): void {
+        const open = [];
+        const byApp = new Map();
+        for (const notif of list) {
+            if (notif.closed)
+                continue;
+
+            open.push(notif);
+            const group = byApp.get(notif.appName);
+            if (group)
+                group.push(notif);
+            else
+                byApp.set(notif.appName, [notif]);
+        }
+        notClosed = open;
+        openByApp = byApp;
+        openSet = new Set(open);
+    }
+
+    function scheduleRemoval(notif: NotifData): void {
+        if (notif.destroying || pendingRemovals.has(notif))
+            return;
+
+        pendingRemovals.add(notif);
+        if (removalScheduled)
+            return;
+
+        removalScheduled = true;
+        Qt.callLater(flushRemovals);
+    }
+
+    function flushRemovals(): void {
+        removalScheduled = false;
+
+        const pending = pendingRemovals;
+        pendingRemovals = new Set();
+        if (pending.size === 0)
+            return;
+
+        // A notification can pick up a lock between being scheduled and this
+        // flush, in which case its delegate removes it when it is unlocked.
+        for (const notif of pending) {
+            if (notif.destroying || notif.locks.size > 0)
+                pending.delete(notif);
+        }
+
+        if (pending.size === 0) {
+            // Closed notifications may still be held by a delegate, but they
+            // must already disappear from the open lists.
+            refreshDerived();
+            return;
+        }
+
+        // Publish the shortened list once instead of once per notification.
+        const remaining = [];
+        for (const notif of list) {
+            if (!pending.has(notif))
+                remaining.push(notif);
+        }
+
+        for (const notif of pending) {
+            notif.destroying = true;
+            // Closing from this shell must tell the application; a close that
+            // came from the server has already destroyed the notification.
+            if (!notif.serverClosed)
+                notif.notification?.dismiss();
+            notif.destroy();
+        }
+        list = remaining;
+    }
 
     function hasFullscreen(): bool {
         for (const monitor of Hypr.monitors.values) {
@@ -39,6 +116,7 @@ Singleton {
     }
 
     onListChanged: {
+        refreshDerived();
         if (loaded)
             saveTimer.restart();
     }
@@ -117,6 +195,7 @@ Singleton {
                 root.list.push(notifComp.createObject(root, properties));
             }
             root.list.sort((a, b) => b.time - a.time);
+            root.refreshDerived();
             root.loaded = true;
         }
         onLoadFailed: err => {

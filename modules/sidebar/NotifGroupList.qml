@@ -44,8 +44,9 @@ LazyListView {
             let count = 0;
             let i = 0;
             const previewNum = root.Config.notifs.groupPreviewNum;
+            const openSet = Notifs.openSet;
             while (i < root.notifs.length && count < previewNum) {
-                if (!(root.notifs[i]?.closed ?? true))
+                if (openSet.has(root.notifs[i]))
                     count++;
                 i++;
             }
