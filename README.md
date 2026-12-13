@@ -232,12 +232,12 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `dashboard`: `mediaUpdateInterval`, `resourceUpdateInterval`
 > - `general`: `apps.*`, `battery.*`, `idle.*`, `logo`
 > - `launcher`: `actionPrefix`, `actions`, `enableDangerousActions`, `favouriteApps`, `hiddenApps`, `specialPrefix`, `useFuzzy.*`, `vimKeybinds`
-> - `lock`: `enableFprint`, `enableHowdy`, `maxFprintTries`, `maxHowdyTries`, `triggerHowdyOnWake`
+> - `lock`: `enabled`, `enableFaceAuth`, `enableFprint`, `faceAuthProvider`, `maxFaceAuthTries`, `maxFprintTries`, `triggerFaceAuthOnWake`
 > - `nexus`: `networkRescanInterval`
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
 > - `paths`: `lyricsDir`, `wallpaperDir`
 > - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
-> - `utilities`: `toasts.*`, `vpn.*`
+> - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`
 >
 > </details>
 
@@ -498,7 +498,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "autoHide": true,
             "blur": false,
             "rounding": 1,
-            "spacing": 1
+            "spacing": 1,
+            "centerGap": 0.2
         }
     },
     "bar": {
@@ -652,7 +653,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "border": {
         "thickness": 10,
         "rounding": 25,
-        "smoothing": 20
+        "smoothing": 20,
+        "screenRounding": 0
     },
     "dashboard": {
         "enabled": true,
@@ -801,13 +803,15 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "lock": {
         "enabled": true,
+        "hidden": false,
         "useWallpaper": false,
         "recolourLogo": true,
         "enableFprint": true,
         "maxFprintTries": 3,
-        "enableHowdy": true,
-        "maxHowdyTries": 3,
-        "triggerHowdyOnWake": true,
+        "enableFaceAuth": true,
+        "faceAuthProvider": "Howdy",
+        "maxFaceAuthTries": 3,
+        "triggerFaceAuthOnWake": true,
         "hideNotifs": false,
         "enableSessionControls": true
     },
@@ -828,6 +832,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "osd": {
         "enabled": true,
+        "showOnHover": true,
         "hideDelay": 2000,
         "enableBrightness": true,
         "enableMicrophone": false
@@ -875,6 +880,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "utilities": {
         "enabled": true,
+        "showOnHover": true,
         "maxToasts": 4,
         "toasts": {
             "fullscreen": "off",
@@ -931,7 +937,19 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "id": "vpn",
                 "enabled": false
             }
-        ]
+        ],
+        "gameMode": {
+            "options": {
+                "animations:enabled": 0,
+                "decoration:blur:enabled": 0,
+                "decoration:shadow:enabled": 0,
+                "decoration:rounding": 0,
+                "general:gaps_in": 0,
+                "general:gaps_out": 0,
+                "general:border_size": 1,
+                "general:allow_tearing": 1
+            }
+        }
     },
     "paths": {
         "wallpaperDir": "~/Pictures/Wallpapers",
